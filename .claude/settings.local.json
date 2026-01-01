@@ -1,0 +1,8 @@
+{
+  "outputStyle": "default",
+  "permissions": {
+    "allow": [
+      "Bash(bunx create-react-router@latest:*)"
+    ]
+  }
+}
