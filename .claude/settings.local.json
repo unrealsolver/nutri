@@ -1,8 +1,11 @@
 {
-  "outputStyle": "default",
   "permissions": {
     "allow": [
-      "Bash(bunx create-react-router@latest:*)"
+      "Bash(bunx create-react-router@latest:*)",
+      "Bash(mkdir:*)",
+      "Bash(timeout 15 bun run dev:*)",
+      "Bash(git -C /home/ruslan/dev/nutri status)"
     ]
-  }
+  },
+  "outputStyle": "default"
 }

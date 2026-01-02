@@ -1,0 +1,78 @@
+.grid {
+  display: grid;
+  gap: 1px;
+  background: light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-5));
+  border-radius: var(--mantine-radius-sm);
+  overflow: hidden;
+  user-select: none;
+}
+
+.headerCell {
+  padding: 8px 4px;
+  text-align: center;
+  background: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-6));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+}
+
+.headerCell[data-today] {
+  background: light-dark(var(--mantine-color-blue-1), var(--mantine-color-blue-9));
+}
+
+.headerCell[data-weekend] {
+  background: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-7));
+}
+
+.labelCell {
+  padding: 8px 12px;
+  background: light-dark(var(--mantine-color-white), var(--mantine-color-dark-6));
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+}
+
+.cell {
+  padding: 4px;
+  background: light-dark(var(--mantine-color-white), var(--mantine-color-dark-7));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  cursor: pointer;
+  transition: background-color 0.1s ease;
+}
+
+.cell:hover {
+  background: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-5));
+}
+
+.cell[data-active] {
+  background: light-dark(var(--mantine-color-blue-2), var(--mantine-color-blue-8));
+}
+
+.cell[data-active]:hover {
+  background: light-dark(var(--mantine-color-blue-3), var(--mantine-color-blue-7));
+}
+
+.cell[data-selected] {
+  background: light-dark(var(--mantine-color-blue-4), var(--mantine-color-blue-6)) !important;
+}
+
+.cell[data-today] {
+  box-shadow: inset 0 0 0 2px light-dark(var(--mantine-color-blue-4), var(--mantine-color-blue-5));
+}
+
+.cell[data-override="rate"] {
+  background: light-dark(var(--mantine-color-teal-2), var(--mantine-color-teal-8));
+}
+
+.cell[data-override="value"] {
+  background: light-dark(var(--mantine-color-grape-2), var(--mantine-color-grape-8));
+}
+
+.cell[data-other] {
+  background: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-8));
+}

@@ -1,0 +1,61 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model ItemInfo {
+  id        String          @id @default(cuid())
+  name      String
+  unit      String          @default("kg") // kg or l
+  volume    Float           // Standard volume of the item
+  sku       String?
+  nutrients String          @default("{}") // JSON: Record<string, number> - nutrient facts per 100 units
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+  inventory InventoryItem[]
+}
+
+model InventoryItem {
+  id         String   @id @default(cuid())
+  itemInfoId String
+  itemInfo   ItemInfo @relation(fields: [itemInfoId], references: [id], onDelete: Cascade)
+  volume     Float? // Override volume if different from ItemInfo
+  startDate  String // ISO date string YYYY-MM-DD
+  endDate    String? // ISO date string YYYY-MM-DD, null if still active
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  spans      Span[]
+}
+
+model Span {
+  id              String        @id @default(cuid())
+  inventoryItemId String
+  inventoryItem   InventoryItem @relation(fields: [inventoryItemId], references: [id], onDelete: Cascade)
+  startDate       String // ISO date string YYYY-MM-DD
+  endDate         String // ISO date string YYYY-MM-DD
+  spanType        String        @default("base") // base, rate, value
+  rate            Float? // For rate spans: multiplier (0.5, 2, etc)
+  volume          Float? // For value spans: exact volume consumed
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+}
+
+model ExternalEntry {
+  id        String   @id @default(cuid())
+  date      String // ISO date string YYYY-MM-DD
+  name      String // Description (e.g., "Restaurant dinner")
+  nutrients String   @default("{}") // JSON: Record<string, number> - nutrients consumed
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
