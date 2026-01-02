@@ -99,18 +99,62 @@ export function ConsumptionGrid({
 
   const handleMouseUp = () => {
     if (selectionStart && selectionEnd) {
-      const start = selectionStart.date < selectionEnd ? selectionStart.date : selectionEnd;
-      const end = selectionStart.date < selectionEnd ? selectionEnd : selectionStart.date;
+      const isSingleClick = selectionStart.date === selectionEnd;
 
-      fetcher.submit(
-        {
-          intent: "updateSpan",
-          itemId: selectionStart.itemId,
-          startDate: start,
-          endDate: end,
-        },
-        { method: "post", action: "/api/inventory" }
-      );
+      if (isSingleClick) {
+        // Single click - toggle the cell
+        const item = inventoryItems.find((i) => i.id === selectionStart.itemId);
+        if (item) {
+          const isActive = isDateInSpan(item, selectionStart.date);
+          const override = getOverrideForDate(item, selectionStart.date);
+          const isZeroOverride = override?.spanType === "rate" && override.rate === 0;
+
+          if (isZeroOverride) {
+            // Cell has rate=0 override, clear it to turn on
+            fetcher.submit(
+              { intent: "clearOverride", itemId: selectionStart.itemId, date: selectionStart.date },
+              { method: "post", action: "/api/inventory" }
+            );
+          } else if (isActive) {
+            // Cell is active, set rate=0 to turn off
+            fetcher.submit(
+              {
+                intent: "setOverride",
+                itemId: selectionStart.itemId,
+                date: selectionStart.date,
+                overrideType: "rate",
+                value: "0",
+              },
+              { method: "post", action: "/api/inventory" }
+            );
+          } else {
+            // Cell is not active, extend span to include this date
+            fetcher.submit(
+              {
+                intent: "updateSpan",
+                itemId: selectionStart.itemId,
+                startDate: selectionStart.date,
+                endDate: selectionStart.date,
+              },
+              { method: "post", action: "/api/inventory" }
+            );
+          }
+        }
+      } else {
+        // Drag selection - update span range
+        const start = selectionStart.date < selectionEnd ? selectionStart.date : selectionEnd;
+        const end = selectionStart.date < selectionEnd ? selectionEnd : selectionStart.date;
+
+        fetcher.submit(
+          {
+            intent: "updateSpan",
+            itemId: selectionStart.itemId,
+            startDate: start,
+            endDate: end,
+          },
+          { method: "post", action: "/api/inventory" }
+        );
+      }
     }
     setSelectionStart(null);
     setSelectionEnd(null);
@@ -315,6 +359,7 @@ function GridRow({
         const inSelection = isInSelection(item.id, date);
         const d = dayjs(date);
         const isToday = d.isSame(today, "day");
+        const isOff = override?.spanType === "rate" && override.rate === 0;
 
         return (
           <Popover
@@ -327,10 +372,11 @@ function GridRow({
             <Popover.Target>
               <Box
                 className={styles.cell}
-                data-active={isActive || undefined}
+                data-active={(isActive && !isOff) || undefined}
                 data-selected={inSelection || undefined}
                 data-today={isToday || undefined}
-                data-override={override?.spanType || undefined}
+                data-override={override && !isOff ? override.spanType : undefined}
+                data-off={isOff || undefined}
                 onMouseDown={() => onMouseDown(item.id, date)}
                 onMouseEnter={() => onMouseEnter(item.id, date)}
                 onClick={(e) => {
@@ -339,7 +385,7 @@ function GridRow({
                   }
                 }}
               >
-                {override && (
+                {override && !isOff && (
                   <Text size="xs" fw={500}>
                     {override.spanType === "rate" ? `×${override.rate}` : override.volume}
                   </Text>

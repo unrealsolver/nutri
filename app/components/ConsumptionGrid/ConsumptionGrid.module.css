@@ -69,6 +69,15 @@
   background: light-dark(var(--mantine-color-teal-2), var(--mantine-color-teal-8));
 }
 
+.cell[data-off] {
+  background: light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-6));
+  opacity: 0.6;
+}
+
+.cell[data-off]:hover {
+  background: light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-5));
+}
+
 .cell[data-override="value"] {
   background: light-dark(var(--mantine-color-grape-2), var(--mantine-color-grape-8));
 }

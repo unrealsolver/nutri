@@ -5,7 +5,7 @@ import {
   Title,
   useMantineColorScheme,
   ActionIcon,
-  Box,
+  Burger,
 } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { Outlet, useLocation, useNavigate } from "react-router";
@@ -42,6 +42,7 @@ export function AppLayout() {
       <AppShell.Header>
         <Group h="100%" px="md" justify="space-between">
           <Group>
+            <Burger opened={opened} onClick={toggle} hiddenFrom="sm" size="sm" />
             <Title order={3}>Nutri</Title>
           </Group>
           <ActionIcon
