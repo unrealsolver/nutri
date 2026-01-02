@@ -6,10 +6,21 @@ import {
   useMantineColorScheme,
   ActionIcon,
   Burger,
+  Avatar,
+  Menu,
 } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { Outlet, useLocation, useNavigate } from "react-router";
-import { IconSun, IconMoon, IconLayoutGrid, IconChartBar, IconPackage } from "@tabler/icons-react";
+import {
+  IconSun,
+  IconMoon,
+  IconLayoutGrid,
+  IconChartBar,
+  IconPackage,
+  IconCalendarEvent,
+  IconUser,
+  IconLogout,
+} from "@tabler/icons-react";
 
 type NavItem = {
   label: string;
@@ -19,6 +30,7 @@ type NavItem = {
 
 const navItems: NavItem[] = [
   { label: "Tracker", to: "/", icon: <IconLayoutGrid size={20} /> },
+  { label: "Diary", to: "/diary", icon: <IconCalendarEvent size={20} /> },
   { label: "Items", to: "/items", icon: <IconPackage size={20} /> },
   { label: "Reports", to: "/reports", icon: <IconChartBar size={20} /> },
 ];
@@ -45,14 +57,29 @@ export function AppLayout() {
             <Burger opened={opened} onClick={toggle} hiddenFrom="sm" size="sm" />
             <Title order={3}>Nutri</Title>
           </Group>
-          <ActionIcon
-            variant="subtle"
-            size="lg"
-            onClick={() => toggleColorScheme()}
-            aria-label="Toggle color scheme"
-          >
-            {colorScheme === "dark" ? <IconSun size={20} /> : <IconMoon size={20} />}
-          </ActionIcon>
+          <Group gap="xs">
+            <Menu position="bottom-end">
+              <Menu.Target>
+                <Avatar radius="xl" size="sm" style={{ cursor: "pointer" }} />
+              </Menu.Target>
+              <Menu.Dropdown>
+                <Menu.Item leftSection={<IconUser size={14} />} disabled>
+                  Profile
+                </Menu.Item>
+                <Menu.Item leftSection={<IconLogout size={14} />} disabled>
+                  Sign out
+                </Menu.Item>
+              </Menu.Dropdown>
+            </Menu>
+            <ActionIcon
+              variant="subtle"
+              size="lg"
+              onClick={() => toggleColorScheme()}
+              aria-label="Toggle color scheme"
+            >
+              {colorScheme === "dark" ? <IconSun size={20} /> : <IconMoon size={20} />}
+            </ActionIcon>
+          </Group>
         </Group>
       </AppShell.Header>
 

@@ -25,6 +25,10 @@ Zootechnician point of view basically. Pretty coarse but functional.
 
 # Scope
 
+## App Layout
+- Traditional navigation for routes
+- User avatar and user management (as placeholder for now)
+
 ## Data entering screen
 
 It is a compact grid. On horizontal axis there are days.
@@ -34,6 +38,14 @@ Alternatively cell could be overriden with custom consumption value: either by f
 Custom log events (restaraunts) does not have 'item' and collectively reside under 'Other' row and are not treated as continuous data.
 The time range should be some relevant to average item life span, something like 2-3 weeks + 1 week on each side for nice offset.
 User could scroll by a week.
+
+### Diary mode
+This is sub-mode of 'Data entering screen'. It should have it's own route.
+The goal is the same as for 'data entering screen', but it only show one day as an editable list
+similar to TODO list by UX. On the list, user should see releant items this day and should be able to:
+- assign overrides (same as on Data entering screen)
+- Set on/off
+- Add/remove items from the inventory (hard attrs of startDate/endDate)
 
 ## Report screen
 
@@ -71,7 +83,7 @@ The app should be multitenant, but that's more like opt-in feature
 - Prisma ORM
 - Bun runtime
 - Vite
-- SQLite (1 file per user)
+- SQLite (single file for multiple tenants)
 - Prettier, lint-staged
 - Responsive UI for mobile and desktop (lazy impl is fine)
 - Linux is only platform I care

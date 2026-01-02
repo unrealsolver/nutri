@@ -94,5 +94,17 @@ export async function action({ request }: Route.ActionArgs) {
     return redirect("/");
   }
 
+  if (intent === "setEndDate") {
+    const itemId = formData.get("itemId") as string;
+    const endDate = formData.get("endDate") as string;
+
+    await db.inventoryItem.update({
+      where: { id: itemId },
+      data: { endDate },
+    });
+
+    return redirect("/diary");
+  }
+
   return { success: false };
 }
