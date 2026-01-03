@@ -11,6 +11,7 @@ import { MantineProvider, ColorSchemeScript, Container, Title, Text, Stack } fro
 import type { Route } from "./+types/root";
 import "./app.css";
 import { AppLayout } from "./components/AppLayout";
+import { theme } from "./theme";
 
 export const links: Route.LinksFunction = () => [
   { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -36,7 +37,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <Links />
       </head>
       <body>
-        <MantineProvider defaultColorScheme="auto">{children}</MantineProvider>
+        <MantineProvider defaultColorScheme="auto" theme={theme}>{children}</MantineProvider>
         <ScrollRestoration />
         <Scripts />
       </body>
