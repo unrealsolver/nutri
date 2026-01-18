@@ -7,28 +7,44 @@ datasource db {
   provider = "sqlite"
 }
 
-model ItemInfo {
+model Product {
   id        String          @id @default(cuid())
   name      String
-  unit      String          @default("kg") // kg or l
-  volume    Float           // Standard volume of the item
+  unit      String          @default("kg") // kg, l, or unit
+  value     Float           // Standard value of the item in the given unit
   sku       String?
-  nutrients String          @default("{}") // JSON: Record<string, number> - nutrient facts per 100 units
   createdAt DateTime        @default(now())
   updatedAt DateTime        @updatedAt
   inventory InventoryItem[]
+  nutrients Nutrient[]
+}
+
+model Nutrient {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  basis     String   @default("100g") // 100g, 100ml, or serving
+  value     Float    // amount
+  unit      String   // µg, mg, g, ml, IU, mol, none
+  name      String   // canonical name
+  source    String?  // where data came from
+  std       Float?   // standard deviation when available
+  min       Float?   // absolute range minimum
+  max       Float?   // absolute range maximum
+  createdAt DateTime @default(now())
+  rv        String   @default("1") // schema version (metadata)
 }
 
 model InventoryItem {
-  id         String   @id @default(cuid())
-  itemInfoId String
-  itemInfo   ItemInfo @relation(fields: [itemInfoId], references: [id], onDelete: Cascade)
-  volume     Float? // Override volume if different from ItemInfo
-  startDate  String // ISO date string YYYY-MM-DD
-  endDate    String? // ISO date string YYYY-MM-DD, null if still active
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
-  spans      Span[]
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  volume    Float?   // Override volume if different from Product
+  startDate String   // ISO date string YYYY-MM-DD
+  endDate   String?  // ISO date string YYYY-MM-DD, null if still active
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  spans     Span[]
 }
 
 model Span {

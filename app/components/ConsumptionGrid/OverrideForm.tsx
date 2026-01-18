@@ -36,7 +36,7 @@ export function OverrideForm({
         onChange={setType}
         data={[
           { label: "Rate (×)", value: "rate" },
-          { label: `Volume (${item.itemInfo.unit})`, value: "value" },
+          { label: `Volume (${item.product.unit})`, value: "value" },
         ]}
       />
       <NumberInput

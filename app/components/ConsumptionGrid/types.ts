@@ -1,9 +1,27 @@
-export type ItemInfo = {
+export type Product = {
   id: string;
   name: string;
   unit: string;
-  volume: number;
-  nutrients: string;
+  value: number;
+  sku?: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+  nutrients: Nutrient[];
+};
+
+export type Nutrient = {
+  id: string;
+  productId: string;
+  basis: string;
+  value: number;
+  unit: string;
+  name: string;
+  source?: string | null;
+  std?: number | null;
+  min?: number | null;
+  max?: number | null;
+  createdAt: Date;
+  rv: string;
 };
 
 export type Span = {
@@ -17,8 +35,8 @@ export type Span = {
 
 export type InventoryItem = {
   id: string;
-  itemInfoId: string;
-  itemInfo: ItemInfo;
+  productId: string;
+  product: Product;
   volume: number | null;
   startDate: string;
   endDate: string | null;

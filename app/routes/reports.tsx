@@ -18,7 +18,11 @@ import dayjs from "dayjs";
 export async function loader() {
   const inventoryItems = await db.inventoryItem.findMany({
     include: {
-      itemInfo: true,
+      product: {
+        include: {
+          nutrients: true,
+        },
+      },
       spans: true,
     },
   });
@@ -63,7 +67,7 @@ function calculateDailyNutrients(
       }
 
       const totalDays = endDate.diff(startDate, "day") + 1;
-      const volume = item.volume ?? item.itemInfo.volume;
+      const volume = item.volume ?? item.product.value;
       const dailyVolume = volume / totalDays;
 
       // Check for overrides on this date
@@ -80,14 +84,17 @@ function calculateDailyNutrients(
         }
       }
 
-      // Parse nutrients (per 100 units)
-      const nutrients = JSON.parse(item.itemInfo.nutrients || "{}");
+      // Build nutrients object from product nutrients array
+      const nutrientsObj: Record<string, number> = {};
+      for (const n of item.product.nutrients) {
+        nutrientsObj[n.name] = n.value;
+      }
       const multiplier = (effectiveVolume * 1000) / 100; // Convert to per-100 basis
 
-      calories += (nutrients.calories || 0) * multiplier;
-      protein += (nutrients.protein || 0) * multiplier;
-      fat += (nutrients.fat || 0) * multiplier;
-      carbs += (nutrients.carbs || 0) * multiplier;
+      calories += (nutrientsObj.calories || 0) * multiplier;
+      protein += (nutrientsObj.protein || 0) * multiplier;
+      fat += (nutrientsObj.fat || 0) * multiplier;
+      carbs += (nutrientsObj.carbs || 0) * multiplier;
     }
 
     // Process external entries

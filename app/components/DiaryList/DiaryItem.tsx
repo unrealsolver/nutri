@@ -31,7 +31,7 @@ export function DiaryItem({ item, date }: DiaryItemProps) {
   const isOff = override?.spanType === "rate" && override.rate === 0;
   const hasOverride = override && !isOff;
 
-  const volume = item.volume ?? item.itemInfo.volume;
+  const volume = item.volume ?? item.product.value;
 
   function handleToggle() {
     if (isOff) {
@@ -86,10 +86,10 @@ export function DiaryItem({ item, date }: DiaryItemProps) {
           <Switch checked={!isOff} onChange={handleToggle} size="md" />
           <div style={{ minWidth: 0, flex: 1 }}>
             <Text fw={500} truncate>
-              {item.itemInfo.name}
+              {item.product.name}
             </Text>
             <Text size="xs" c="dimmed">
-              {volume} {item.itemInfo.unit}
+              {volume} {item.product.unit}
             </Text>
           </div>
         </Group>
@@ -101,7 +101,7 @@ export function DiaryItem({ item, date }: DiaryItemProps) {
               variant="light"
               color={override.spanType === "rate" ? "teal" : "grape"}
             >
-              {override.spanType === "rate" ? `×${override.rate}` : `${override.volume} ${item.itemInfo.unit}`}
+              {override.spanType === "rate" ? `×${override.rate}` : `${override.volume} ${item.product.unit}`}
             </Badge>
           )}
 

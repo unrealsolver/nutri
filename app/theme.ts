@@ -228,7 +228,6 @@ export const theme = createTheme({
   black: '#07300a',
   autoContrast: true,
   luminanceThreshold: 0.37,
-  isThemeDependentPrimaryShade: true,
   defaultGradient: {
     from: 'moss',
     to: 'lime',

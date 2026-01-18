@@ -18,22 +18,29 @@ export async function loader({ request }: Route.LoaderArgs) {
       OR: [{ endDate: null }, { endDate: { gte: date } }],
     },
     include: {
-      itemInfo: true,
+      product: {
+        include: {
+          nutrients: true,
+        },
+      },
       spans: true,
     },
     orderBy: { startDate: "desc" },
   });
 
-  // Fetch all item infos for the "add item" feature
-  const allItemInfos = await db.itemInfo.findMany({
+  // Fetch all products for the "add item" feature
+  const allProducts = await db.product.findMany({
+    include: {
+      nutrients: true,
+    },
     orderBy: { name: "asc" },
   });
 
-  return { date, inventoryItems, allItemInfos };
+  return { date, inventoryItems, allProducts };
 }
 
 export default function DiaryPage({ loaderData }: Route.ComponentProps) {
-  const { date, inventoryItems, allItemInfos } = loaderData;
+  const { date, inventoryItems, allProducts } = loaderData;
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
@@ -69,7 +76,7 @@ export default function DiaryPage({ loaderData }: Route.ComponentProps) {
         </ActionIcon>
       </Group>
 
-      <DiaryList date={date} items={inventoryItems} allItemInfos={allItemInfos} />
+      <DiaryList date={date} items={inventoryItems} allProducts={allProducts} />
     </Stack>
   );
 }

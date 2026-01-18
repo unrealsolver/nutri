@@ -23,16 +23,15 @@ import type { Route } from "./+types/items";
 import { db } from "../lib/db.server";
 import {
   NUTRIENT_KEYS,
-  NUTRIENT_LABELS,
-  parseNutrients,
-  serializeNutrients,
-  type Nutrients,
+  NUTRIENT_META,
+  getNutrientLabel,
   type NutrientKey,
 } from "../lib/nutrients";
 
 export async function loader() {
-  const items = await db.itemInfo.findMany({
+  const products = await db.product.findMany({
     include: {
+      nutrients: true,
       inventory: {
         orderBy: { startDate: "desc" },
         take: 1,
@@ -40,7 +39,7 @@ export async function loader() {
     },
     orderBy: { name: "asc" },
   });
-  return { items };
+  return { products };
 }
 
 export async function action({ request }: Route.ActionArgs) {
@@ -50,19 +49,35 @@ export async function action({ request }: Route.ActionArgs) {
   if (intent === "create") {
     const name = formData.get("name") as string;
     const unit = formData.get("unit") as string;
-    const volume = parseFloat(formData.get("volume") as string);
+    const value = parseFloat(formData.get("value") as string);
     const sku = formData.get("sku") as string | null;
-    const nutrients = (formData.get("nutrients") as string) || "{}";
+    const nutrientsJson = formData.get("nutrients") as string;
+    const nutrientsData = nutrientsJson ? JSON.parse(nutrientsJson) : {};
 
-    await db.itemInfo.create({
-      data: { name, unit, volume, sku: sku || null, nutrients },
+    await db.product.create({
+      data: {
+        name,
+        unit,
+        value,
+        sku: sku || null,
+        nutrients: {
+          create: Object.entries(nutrientsData)
+            .filter(([, v]) => v !== null && v !== undefined && v !== 0)
+            .map(([nutrientName, amount]) => ({
+              name: nutrientName,
+              value: amount as number,
+              unit: NUTRIENT_META[nutrientName]?.canonical_unit || 'g',
+              basis: '100g',
+            })),
+        },
+      },
     });
     return { success: true };
   }
 
   if (intent === "delete") {
     const id = formData.get("id") as string;
-    await db.itemInfo.delete({ where: { id } });
+    await db.product.delete({ where: { id } });
     return { success: true };
   }
 
@@ -70,13 +85,32 @@ export async function action({ request }: Route.ActionArgs) {
     const id = formData.get("id") as string;
     const name = formData.get("name") as string;
     const unit = formData.get("unit") as string;
-    const volume = parseFloat(formData.get("volume") as string);
+    const value = parseFloat(formData.get("value") as string);
     const sku = formData.get("sku") as string | null;
-    const nutrients = (formData.get("nutrients") as string) || "{}";
+    const nutrientsJson = formData.get("nutrients") as string;
+    const nutrientsData = nutrientsJson ? JSON.parse(nutrientsJson) : {};
 
-    await db.itemInfo.update({
+    // Delete existing nutrients and create new ones
+    await db.nutrient.deleteMany({ where: { productId: id } });
+
+    await db.product.update({
       where: { id },
-      data: { name, unit, volume, sku: sku || null, nutrients },
+      data: {
+        name,
+        unit,
+        value,
+        sku: sku || null,
+        nutrients: {
+          create: Object.entries(nutrientsData)
+            .filter(([, v]) => v !== null && v !== undefined && v !== 0)
+            .map(([nutrientName, amount]) => ({
+              name: nutrientName,
+              value: amount as number,
+              unit: NUTRIENT_META[nutrientName]?.canonical_unit || 'g',
+              basis: '100g',
+            })),
+        },
+      },
     });
     return { success: true };
   }
@@ -84,39 +118,45 @@ export async function action({ request }: Route.ActionArgs) {
   return { success: false };
 }
 
-type ItemFormData = {
+type Nutrients = Partial<Record<string, number>>;
+
+type ProductFormData = {
   id?: string;
   name: string;
   unit: string;
-  volume: number;
+  value: number;
   sku: string;
   nutrients: Nutrients;
 };
 
 export default function ItemsPage({ loaderData }: Route.ComponentProps) {
-  const { items } = loaderData;
+  const { products } = loaderData;
   const [opened, { open, close }] = useDisclosure(false);
-  const [editItem, setEditItem] = useState<ItemFormData | null>(null);
+  const [editProduct, setEditProduct] = useState<ProductFormData | null>(null);
   const [nutrients, setNutrients] = useState<Nutrients>({});
   const fetcher = useFetcher();
 
   const handleOpenCreate = () => {
-    setEditItem(null);
+    setEditProduct(null);
     setNutrients({});
     open();
   };
 
-  const handleOpenEdit = (item: (typeof items)[0]) => {
-    const parsedNutrients = parseNutrients(item.nutrients);
-    setEditItem({
-      id: item.id,
-      name: item.name,
-      unit: item.unit,
-      volume: item.volume,
-      sku: item.sku || "",
-      nutrients: parsedNutrients,
+  const handleOpenEdit = (product: (typeof products)[0]) => {
+    // Convert nutrient array to object
+    const nutrientsObj: Nutrients = {};
+    product.nutrients.forEach((n) => {
+      nutrientsObj[n.name] = n.value;
     });
-    setNutrients(parsedNutrients);
+    setEditProduct({
+      id: product.id,
+      name: product.name,
+      unit: product.unit,
+      value: product.value,
+      sku: product.sku || "",
+      nutrients: nutrientsObj,
+    });
+    setNutrients(nutrientsObj);
     open();
   };
 
@@ -128,67 +168,74 @@ export default function ItemsPage({ loaderData }: Route.ComponentProps) {
   };
 
   const handleDelete = (id: string) => {
-    if (confirm("Delete this item template? This will also delete all inventory using it.")) {
+    if (confirm("Delete this product? This will also delete all inventory using it.")) {
       fetcher.submit({ intent: "delete", id }, { method: "post" });
     }
+  };
+
+  const serializeNutrients = (n: Nutrients): string => {
+    const cleaned = Object.fromEntries(
+      Object.entries(n).filter(([, v]) => v !== null && v !== undefined && v !== 0)
+    );
+    return JSON.stringify(cleaned);
   };
 
   return (
     <Stack gap="md">
       <Group justify="space-between">
         <div>
-          <Title order={2}>Item Templates</Title>
+          <Title order={2}>Products</Title>
           <Text c="dimmed" size="sm">
-            Manage your item templates with nutrition facts
+            Manage your products with nutrition facts
           </Text>
         </div>
         <Button leftSection={<IconPlus size={16} />} onClick={handleOpenCreate}>
-          Add Item
+          Add Product
         </Button>
       </Group>
 
       <SimpleGrid cols={{ base: 1, sm: 2, md: 3 }} spacing="md">
-        {items.map((item: (typeof items)[number]) => (
-          <Card key={item.id} shadow="sm" padding="md" radius="md" withBorder>
+        {products.map((product: (typeof products)[number]) => (
+          <Card key={product.id} shadow="sm" padding="md" radius="md" withBorder>
             <Group justify="space-between" mb="xs">
-              <Text fw={500}>{item.name}</Text>
+              <Text fw={500}>{product.name}</Text>
               <Group gap="xs">
-                <ActionIcon variant="subtle" onClick={() => handleOpenEdit(item)}>
+                <ActionIcon variant="subtle" onClick={() => handleOpenEdit(product)}>
                   <IconEdit size={16} />
                 </ActionIcon>
-                <ActionIcon variant="subtle" color="red" onClick={() => handleDelete(item.id)}>
+                <ActionIcon variant="subtle" color="red" onClick={() => handleDelete(product.id)}>
                   <IconTrash size={16} />
                 </ActionIcon>
               </Group>
             </Group>
             <Group gap="xs">
               <Badge variant="light">
-                {item.volume} {item.unit}
+                {product.value} {product.unit}
               </Badge>
-              {item.sku && <Badge variant="outline">{item.sku}</Badge>}
+              {product.sku && <Badge variant="outline">{product.sku}</Badge>}
             </Group>
           </Card>
         ))}
       </SimpleGrid>
 
-      {items.length === 0 && (
+      {products.length === 0 && (
         <Text c="dimmed" ta="center" py="xl">
-          No items yet. Add your first item template to get started.
+          No products yet. Add your first product to get started.
         </Text>
       )}
 
-      <Modal opened={opened} onClose={close} title={editItem ? "Edit Item" : "New Item"} size="lg">
+      <Modal opened={opened} onClose={close} title={editProduct ? "Edit Product" : "New Product"} size="lg">
         <fetcher.Form method="post" onSubmit={() => close()}>
           <Stack gap="md">
-            <input type="hidden" name="intent" value={editItem ? "update" : "create"} />
-            {editItem && <input type="hidden" name="id" value={editItem.id} />}
+            <input type="hidden" name="intent" value={editProduct ? "update" : "create"} />
+            {editProduct && <input type="hidden" name="id" value={editProduct.id} />}
             <input type="hidden" name="nutrients" value={serializeNutrients(nutrients)} />
 
             <TextInput
               label="Name"
               name="name"
               required
-              defaultValue={editItem?.name || ""}
+              defaultValue={editProduct?.name || ""}
               placeholder="e.g., Oats 1kg"
             />
 
@@ -197,18 +244,19 @@ export default function ItemsPage({ loaderData }: Route.ComponentProps) {
                 label="Unit"
                 name="unit"
                 required
-                defaultValue={editItem?.unit || "kg"}
+                defaultValue={editProduct?.unit || "kg"}
                 data={[
                   { value: "kg", label: "Kilograms (kg)" },
                   { value: "l", label: "Liters (l)" },
+                  { value: "unit", label: "Unit (pcs)" },
                 ]}
               />
 
               <NumberInput
-                label="Volume"
-                name="volume"
+                label="Value"
+                name="value"
                 required
-                defaultValue={editItem?.volume || 1}
+                defaultValue={editProduct?.value || 1}
                 min={0.01}
                 step={0.1}
                 decimalScale={2}
@@ -218,7 +266,7 @@ export default function ItemsPage({ loaderData }: Route.ComponentProps) {
             <TextInput
               label="SKU (optional)"
               name="sku"
-              defaultValue={editItem?.sku || ""}
+              defaultValue={editProduct?.sku || ""}
               placeholder="Product code"
             />
 
@@ -231,7 +279,7 @@ export default function ItemsPage({ loaderData }: Route.ComponentProps) {
                       {NUTRIENT_KEYS.map((key) => (
                         <NumberInput
                           key={key}
-                          label={NUTRIENT_LABELS[key]}
+                          label={getNutrientLabel(key)}
                           value={nutrients[key] ?? ""}
                           onChange={(val) => updateNutrient(key, val)}
                           min={0}
@@ -246,7 +294,7 @@ export default function ItemsPage({ loaderData }: Route.ComponentProps) {
             </Accordion>
 
             <Button type="submit" loading={fetcher.state === "submitting"}>
-              {editItem ? "Update" : "Create"}
+              {editProduct ? "Update" : "Create"}
             </Button>
           </Stack>
         </fetcher.Form>

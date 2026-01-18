@@ -7,14 +7,14 @@ export async function action({ request }: Route.ActionArgs) {
   const intent = formData.get("intent");
 
   if (intent === "addToInventory") {
-    const itemInfoId = formData.get("itemInfoId") as string;
+    const productId = formData.get("productId") as string;
     const volumeStr = formData.get("volume") as string;
     const startDate = formData.get("startDate") as string;
     const volume = volumeStr ? parseFloat(volumeStr) : null;
 
     await db.inventoryItem.create({
       data: {
-        itemInfoId,
+        productId,
         volume,
         startDate,
       },

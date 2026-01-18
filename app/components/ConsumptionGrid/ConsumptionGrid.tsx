@@ -333,7 +333,7 @@ function GridRow({
       <Box className={styles.labelCell}>
         <Group gap="xs" justify="space-between" wrap="nowrap" style={{ width: "100%" }}>
           <Text size="sm" truncate style={{ flex: 1 }}>
-            {item.itemInfo.name}
+            {item.product.name}
           </Text>
           <Menu shadow="md" width={150}>
             <Menu.Target>

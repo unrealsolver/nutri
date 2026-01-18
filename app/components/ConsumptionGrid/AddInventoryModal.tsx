@@ -10,7 +10,7 @@ type AddInventoryModalProps = {
 
 export function AddInventoryModal({ opened, onClose }: AddInventoryModalProps) {
   const fetcher = useFetcher<{
-    items: { id: string; name: string; unit: string; volume: number }[];
+    items: { id: string; name: string; unit: string; value: number }[];
   }>();
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
   const [volume, setVolume] = useState<number | undefined>(undefined);
@@ -30,7 +30,7 @@ export function AddInventoryModal({ opened, onClose }: AddInventoryModalProps) {
     fetcher.submit(
       {
         intent: "addToInventory",
-        itemInfoId: selectedItemId,
+        productId: selectedItemId,
         volume: volume?.toString() || "",
         startDate: dayjs().format("YYYY-MM-DD"),
       },
@@ -47,7 +47,7 @@ export function AddInventoryModal({ opened, onClose }: AddInventoryModalProps) {
         <Select
           label="Item Template"
           placeholder="Select an item"
-          data={items.map((i) => ({ value: i.id, label: `${i.name} (${i.volume}${i.unit})` }))}
+          data={items.map((i) => ({ value: i.id, label: `${i.name} (${i.value}${i.unit})` }))}
           value={selectedItemId}
           onChange={setSelectedItemId}
           searchable
@@ -57,7 +57,7 @@ export function AddInventoryModal({ opened, onClose }: AddInventoryModalProps) {
           <NumberInput
             label={`Volume (${selectedItem.unit})`}
             description="Leave empty to use default volume"
-            placeholder={selectedItem.volume.toString()}
+            placeholder={selectedItem.value.toString()}
             value={volume}
             onChange={(v) => setVolume(typeof v === "number" ? v : undefined)}
             min={0.01}

@@ -1,59 +1,101 @@
-// Standard nutrient keys used across the app
-export const NUTRIENT_KEYS = [
-  "calories",
-  "protein",
-  "fat",
-  "carbs",
-  "fiber",
-  "sugar",
-  "sodium",
-  "omega3",
-  "omega6",
-] as const;
+export type NutrientUnit = 'µg' | 'mg' | 'g' | 'ml' | 'IU' | 'mol' | 'none';
+export type NutrientGroup = 'energy' | 'macro' | 'mineral' | 'vitamin' | 'other';
 
-export type NutrientKey = (typeof NUTRIENT_KEYS)[number];
-
-// Nutrients are stored per 100g/100ml
-export type Nutrients = Partial<Record<NutrientKey, number>>;
-
-// Labels for display
-export const NUTRIENT_LABELS: Record<NutrientKey, string> = {
-  calories: "Calories (kcal)",
-  protein: "Protein (g)",
-  fat: "Fat (g)",
-  carbs: "Carbohydrates (g)",
-  fiber: "Fiber (g)",
-  sugar: "Sugar (g)",
-  sodium: "Sodium (mg)",
-  omega3: "Omega-3 (g)",
-  omega6: "Omega-6 (g)",
+/** EPHEMERAL config; NON DB, LIVES IN CODE ONLY */
+export type NutrientMeta = {
+  name: string;
+  group: NutrientGroup;
+  canonical_unit: NutrientUnit;
+  label: string;
+  shortLabel: string;
+  conversion_rules: null; // future
 };
 
-// Short labels for compact display
-export const NUTRIENT_SHORT_LABELS: Record<NutrientKey, string> = {
-  calories: "kcal",
-  protein: "Protein",
-  fat: "Fat",
-  carbs: "Carbs",
-  fiber: "Fiber",
-  sugar: "Sugar",
-  sodium: "Sodium",
-  omega3: "Omega-3",
-  omega6: "Omega-6",
+// Standard nutrient metadata used across the app
+export const NUTRIENT_META: Record<string, NutrientMeta> = {
+  calories: {
+    name: 'calories',
+    group: 'energy',
+    canonical_unit: 'none',
+    label: 'Calories (kcal)',
+    shortLabel: 'kcal',
+    conversion_rules: null,
+  },
+  protein: {
+    name: 'protein',
+    group: 'macro',
+    canonical_unit: 'g',
+    label: 'Protein (g)',
+    shortLabel: 'Protein',
+    conversion_rules: null,
+  },
+  fat: {
+    name: 'fat',
+    group: 'macro',
+    canonical_unit: 'g',
+    label: 'Fat (g)',
+    shortLabel: 'Fat',
+    conversion_rules: null,
+  },
+  carbs: {
+    name: 'carbs',
+    group: 'macro',
+    canonical_unit: 'g',
+    label: 'Carbohydrates (g)',
+    shortLabel: 'Carbs',
+    conversion_rules: null,
+  },
+  fiber: {
+    name: 'fiber',
+    group: 'macro',
+    canonical_unit: 'g',
+    label: 'Fiber (g)',
+    shortLabel: 'Fiber',
+    conversion_rules: null,
+  },
+  sugar: {
+    name: 'sugar',
+    group: 'macro',
+    canonical_unit: 'g',
+    label: 'Sugar (g)',
+    shortLabel: 'Sugar',
+    conversion_rules: null,
+  },
+  sodium: {
+    name: 'sodium',
+    group: 'mineral',
+    canonical_unit: 'mg',
+    label: 'Sodium (mg)',
+    shortLabel: 'Sodium',
+    conversion_rules: null,
+  },
+  omega3: {
+    name: 'omega3',
+    group: 'macro',
+    canonical_unit: 'g',
+    label: 'Omega-3 (g)',
+    shortLabel: 'Omega-3',
+    conversion_rules: null,
+  },
+  omega6: {
+    name: 'omega6',
+    group: 'macro',
+    canonical_unit: 'g',
+    label: 'Omega-6 (g)',
+    shortLabel: 'Omega-6',
+    conversion_rules: null,
+  },
 };
 
-export function parseNutrients(json: string): Nutrients {
-  try {
-    return JSON.parse(json) as Nutrients;
-  } catch {
-    return {};
-  }
+export const NUTRIENT_KEYS = Object.keys(NUTRIENT_META) as (keyof typeof NUTRIENT_META)[];
+export type NutrientKey = keyof typeof NUTRIENT_META;
+
+// Helper to get label
+export function getNutrientLabel(key: string): string {
+  return NUTRIENT_META[key]?.label ?? key;
 }
 
-export function serializeNutrients(nutrients: Nutrients): string {
-  // Filter out zero/null/undefined values for cleaner storage
-  const cleaned = Object.fromEntries(
-    Object.entries(nutrients).filter(([, v]) => v !== null && v !== undefined && v !== 0)
-  );
-  return JSON.stringify(cleaned);
+// Helper to get short label
+export function getNutrientShortLabel(key: string): string {
+  return NUTRIENT_META[key]?.shortLabel ?? key;
 }

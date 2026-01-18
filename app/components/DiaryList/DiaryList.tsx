@@ -4,38 +4,38 @@ import { IconPlus } from "@tabler/icons-react";
 import { useFetcher } from "react-router";
 import { useState } from "react";
 import { DiaryItem } from "./DiaryItem";
-import type { InventoryItem, ItemInfo } from "../ConsumptionGrid/types";
+import type { InventoryItem, Product } from "../ConsumptionGrid/types";
 
 type DiaryListProps = {
   date: string;
   items: InventoryItem[];
-  allItemInfos: ItemInfo[];
+  allProducts: Product[];
 };
 
-export function DiaryList({ date, items, allItemInfos }: DiaryListProps) {
+export function DiaryList({ date, items, allProducts }: DiaryListProps) {
   const [addModalOpened, { open: openAddModal, close: closeAddModal }] = useDisclosure(false);
-  const [selectedItemInfoId, setSelectedItemInfoId] = useState<string | null>(null);
+  const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
   const [volume, setVolume] = useState<number | string>("");
   const fetcher = useFetcher();
 
-  const availableItemInfos = allItemInfos.filter(
-    (info) => !items.some((item) => item.itemInfoId === info.id)
+  const availableProducts = allProducts.filter(
+    (product) => !items.some((item) => item.productId === product.id)
   );
 
   function handleAddItem() {
-    if (!selectedItemInfoId) return;
+    if (!selectedProductId) return;
 
     fetcher.submit(
       {
         intent: "addToInventory",
-        itemInfoId: selectedItemInfoId,
+        productId: selectedProductId,
         startDate: date,
         volume: volume ? String(volume) : "",
       },
       { method: "post", action: "/api/inventory" }
     );
 
-    setSelectedItemInfoId(null);
+    setSelectedProductId(null);
     setVolume("");
     closeAddModal();
   }
@@ -56,7 +56,7 @@ export function DiaryList({ date, items, allItemInfos }: DiaryListProps) {
         variant="light"
         leftSection={<IconPlus size={16} />}
         onClick={openAddModal}
-        disabled={availableItemInfos.length === 0}
+        disabled={availableProducts.length === 0}
       >
         Add Item
       </Button>
@@ -64,14 +64,14 @@ export function DiaryList({ date, items, allItemInfos }: DiaryListProps) {
       <Modal opened={addModalOpened} onClose={closeAddModal} title="Add Item to Diary">
         <Stack gap="md">
           <Select
-            label="Item"
-            placeholder="Select an item"
-            data={availableItemInfos.map((info) => ({
-              value: info.id,
-              label: `${info.name} (${info.volume} ${info.unit})`,
+            label="Product"
+            placeholder="Select a product"
+            data={availableProducts.map((product) => ({
+              value: product.id,
+              label: `${product.name} (${product.value} ${product.unit})`,
             }))}
-            value={selectedItemInfoId}
-            onChange={setSelectedItemInfoId}
+            value={selectedProductId}
+            onChange={setSelectedProductId}
             searchable
           />
           <NumberInput
@@ -87,7 +87,7 @@ export function DiaryList({ date, items, allItemInfos }: DiaryListProps) {
             <Button variant="subtle" onClick={closeAddModal}>
               Cancel
             </Button>
-            <Button onClick={handleAddItem} disabled={!selectedItemInfoId}>
+            <Button onClick={handleAddItem} disabled={!selectedProductId}>
               Add
             </Button>
           </Group>

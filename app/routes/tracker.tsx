@@ -9,7 +9,11 @@ export async function loader({ request }: Route.LoaderArgs) {
 
   const inventoryItems = await db.inventoryItem.findMany({
     include: {
-      itemInfo: true,
+      product: {
+        include: {
+          nutrients: true,
+        },
+      },
       spans: true,
     },
     orderBy: { startDate: "desc" },
