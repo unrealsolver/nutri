@@ -107,15 +107,39 @@ That's how I imagine data model
 
 ```typescript
 // Raw item facts
-type ItemInfo = {
+type Product = {
   id: string;
   name: string;
-  unit: "kg" | "l"; // Unit of measurement
-  volume: number; // of unit type
+  unit: "kg" | "l" | 'unit'; // Unit of measurement
+  value: number; // of unit type
   SKU?: string;
-  nutrients: Rectord<string, number>; // Nutrient facts table in regular 'per 100 of unit' style. Or normalized to Si?
+  created_at: datetime;
+  updated_at: datetime;
   // other data and metadata, taxonomy, etc
 };
+
+type Nutrient = {
+  id: string;
+  product: string; // FK to product
+  basis: '100g' | '100ml' | 'serving';
+  value: number; // amount
+  unit: 'µg' | 'mg' | 'g' | 'ml' | 'IU' | 'mol' | 'none';
+  name: string; // canonical name
+  source?: string; // where data came from. undefined by default
+  std?: number; // Standard deviation when available
+  min?: number; // Absolute range, when available
+  max?: number; // see min
+  created_at: datetime; // metadata
+  rv: string; // schema version (metadata)
+};
+
+/** EPHEMERAL config; NON DB, LIVES IN CODE ONLY */
+type NutrientMeta = {
+  name: string; // canonical name
+  group: 'energy' | 'macro' | 'mineral' | 'vitamin' | 'other';
+  canonical_unit: 'µg' | 'mg' | 'g' | 'ml' | 'IU' | 'mol' | 'none';
+  conversion_rules: null; // future
+}
 
 type SpanBase = {
   start_date: string;
