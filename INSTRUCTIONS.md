@@ -166,3 +166,37 @@ type InventoryItem = {
   end_date: string; // should be consistent with spans
 };
 ```
+
+# Additional Components and Services
+Additional services that run extract-transform-load jobs, recognition, data scrapping
+
+## Barcode scanner
+Component that scans barcode and matches it with item in your inventory.
+Used for discarding an item or adding to inventory.
+
+## Receipt parser
+### Email receipts
+Some marketplaces send receipt via emails, that's the simplest way of getting data.
+Receipt should be parsed, read by lines and items should be emmited.
+
+### Paper receipts
+Looks at receipt photo by using Qwen3-vl:8b or similar model, reads lines, outputs items.
+
+### In-app receipts
+Many marketplaces have mobile loyalty app and purchase history. Or phisical card and internet portal.
+In any case, it's required to authenticate app, find new purchases
+
+### Item filtering
+We need to filter out non-food items somewhere
+
+### Technical stack
+- Python
+- Ability to deploy as Function(s)
+- Ability to run/deploy locally
+- Possibly Redis/Celery/NATS
+
+## Nutrient label scanner
+This component should read photo with 'nutrient facts' label, use VL model and emit nutrient facts items
+
+### Technical stack
+- Python
